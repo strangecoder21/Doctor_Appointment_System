@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3307/clinic}
+    username: ${DB_USER:clinic}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+server:
+  port: ${PORT:8080}
+clinic:
+  zone: ${CLINIC_ZONE:UTC}
+  whatsapp:
+    enabled: ${WHATSAPP_ENABLED:false}
+    version: ${WHATSAPP_API_VERSION:}
+    phone-id: ${WHATSAPP_PHONE_ID:}
+    token: ${WHATSAPP_TOKEN:}
+    recipient: ${WHATSAPP_RECIPIENT:}
+    template: ${WHATSAPP_TEMPLATE:}
+    language: ${WHATSAPP_LANGUAGE:en_US}
+    poll-ms: ${WHATSAPP_POLL_MS:5000}
