@@ -13,7 +13,8 @@ public class BookingController {
  private final DoctorRepository doctors;
  public BookingController(BookingService service, DoctorRepository doctors) { this.service=service; this.doctors=doctors; }
  @GetMapping("/doctors") public List<Map<String,Object>> doctors() {
-  return doctors.findAll().stream().map(d->Map.<String,Object>of("id",d.id,"name",d.name,"specialization",d.specialization)).toList();
+  return doctors.findAll().stream().map(d->Map.<String,Object>of("id",d.id,"name",d.name,"specialization",d.specialization,
+   "availabilityStart",d.availabilityStart,"availabilityEnd",d.availabilityEnd,"slotDuration",d.slotDuration)).toList();
  }
  @GetMapping("/doctors/{id}/slots") public List<SlotView> slots(@PathVariable Long id,@RequestParam LocalDate date) {
   return service.slots(id,date);

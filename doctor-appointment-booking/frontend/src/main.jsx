@@ -1,14 +1,30 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Routes, Route, Link, useParams, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link, Navigate, useParams, useNavigate } from 'react-router-dom';
 import { api, message } from './api';
 import './style.css';
 import './experience.css';
-import { Landing } from './Landing';
+import { ClinicHome as Landing } from './ClinicHome';
 import { Dashboard } from './Dashboard';
+import { Login } from './Login';
+import { AuthProvider, useAuth } from './auth';
 function today() { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-') }
 function time(t) { const [h, m] = t.split(':').map(Number); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h >= 12 ? ' PM' : ' AM') }
-function Layout() { return <><header className="site-header"><Link className="brand" to="/"><span className="brand-mark">✚</span> Dr. Vineeta Gupta</Link><nav aria-label="Main navigation"><Link to="/">Home</Link><Link to="/dashboard">Clinic dashboard</Link><Link className="nav-cta" to="/book">Book a visit</Link></nav></header><Routes><Route path="/" element={<Landing />} /><Route path="/book" element={<Booking />} /><Route path="/dashboard" element={<Dashboard />} /><Route path="/confirmation/:id" element={<Confirmation />} /><Route path="*" element={<main>Page not found. <Link to="/">Return to home</Link></main>} /></Routes><footer>Happy Women Clinic · Daily consultations with Dr. Vineeta Gupta</footer></> }
+function Layout() {
+    const { user, signOut } = useAuth();
+    const [darkMode, setDarkMode] = useState(() => {
+        const saved = window.localStorage.getItem('m-booking-theme');
+        return saved ? saved === 'dark' : window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+    });
+
+    useEffect(() => {
+        document.documentElement.dataset.theme = darkMode ? 'dark' : 'light';
+        window.localStorage.setItem('m-booking-theme', darkMode ? 'dark' : 'light');
+    }, [darkMode]);
+
+    if (!user) return <Routes><Route path="/login" element={<Login />} /><Route path="*" element={<Navigate to="/login" replace />} /></Routes>;
+    return <><header className="site-header"><Link className="brand" to="/"><span className="brand-mark">✚</span> Dr. Vineeta Gupta</Link><nav aria-label="Main navigation"><Link to="/">Home</Link><Link to="/dashboard">Clinic dashboard</Link><button className="theme-toggle" type="button" onClick={() => setDarkMode(value => !value)} aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'} aria-pressed={darkMode}><span aria-hidden="true">{darkMode ? '☀' : '☾'}</span><span>{darkMode ? 'Light mode' : 'Dark mode'}</span></button><Link className="nav-cta" to="/book">Book a visit</Link><button className="sign-out" type="button" onClick={signOut}>Sign out</button></nav></header><Routes><Route path="/" element={<Landing />} /><Route path="/book" element={<Booking />} /><Route path="/dashboard" element={<Dashboard />} /><Route path="/confirmation/:id" element={<Confirmation />} /><Route path="/login" element={<Navigate to="/" replace />} /><Route path="*" element={<main>Page not found. <Link to="/">Return to home</Link></main>} /></Routes><footer>Happy Women Clinic · Daily consultations with Dr. Vineeta Gupta</footer></>
+}
 function Booking() {
     const [doctors, D] = useState([]), [doctor, S] = useState(''), [date, T] = useState(today()), [slots, U] = useState([]), [slot, V] = useState(''), [loading, L] = useState(false), [busy, B] = useState(false), [error, E] = useState(''), [refresh, R] = useState(0);
     const nav = useNavigate();
@@ -45,4 +61,4 @@ function Confirmation() {
     return <main><section className="card confirmation"><div className="step">APPOINTMENT DETAILS</div><h1>{data?.status === 'CANCELLED' ? 'Appointment cancelled' : 'Booking confirmation'}</h1>{error && <div role="alert" className="alert">{error}</div>}
         {!data && !error && <p>Loading…</p>}{data && <><p>{data.doctorName}</p><p>{data.date} · {time(data.startTime)} – {time(data.endTime)}</p><p>Status: <strong>{data.status}</strong></p><p>Booking ID <code>{data.bookingId}</code></p>{data.status === 'BOOKED' && <button onClick={cancel} disabled={busy}>Cancel appointment</button>}</>}<p><Link to="/">Book another appointment</Link></p></section></main>
 }
-createRoot(document.getElementById('root')).render(<BrowserRouter><Layout /></BrowserRouter>);
+createRoot(document.getElementById('root')).render(<BrowserRouter><AuthProvider><Layout /></AuthProvider></BrowserRouter>);
